@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>女神おみくじ | あなたの運命の女神は？</title>
+
+  <!-- OGP設定（SNSシェア用） -->
+  <meta property="og:title" content="女神おみくじ | あなたの運命の女神は？" />
+  <meta property="og:description" content="タップするだけ！13柱の女神から、今のあなたにメッセージを届ける女神を選びます。" />
+  <meta property="og:image" content="https://megami-divination.web.app/images/share/03_izanami.jpg" />
+  <meta property="og:type" content="website" />
+
+  <!-- Twitter Card（残しても問題なし） -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="女神おみくじ | あなたの運命の女神は？" />
+  <meta name="twitter:description" content="タップするだけ！13柱の女神から、今のあなたにメッセージを届ける女神を選びます。" />
+  <meta name="twitter:image" content="https://megami-divination.web.app/images/share/03_izanami.jpg" />
+
+  <!-- LIFF SDK（LINE内シェア用） -->
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #06C755 0%, #05a847 100%);
+      padding: 24px 20px;
+      text-align: center;
+      color: white;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.95;
+    }
+
+    .main {
+      padding: 30px 20px;
+    }
+
+    .frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .frame:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+
+    .frame:active {
+      transform: scale(0.98);
+    }
+
+    .frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .hint {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .hint.running {
+      color: #06C755;
+      font-weight: 600;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .result {
+      display: none;
+      margin-top: 24px;
+      text-align: center;
+      background: #ffffff !important;
+      padding: 24px;
+      border-radius: 16px;
+      opacity: 1 !important;
+      filter: none !important;
+    }
+
+    .result.show {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-goddess-image {
+      width: 200px;
+      height: 200px;
+      margin: 0 auto 24px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      flex-shrink: 0;
+      position: relative;
+      background-color: #ffffff !important;
+    }
+
+    .result-goddess-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 1 !important;
+      filter: none !important;
+    }
+
+    .goddess-name {
+      font-size: 28px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(253,203,110,0.3);
+    }
+
+    /* 共有セクション */
+    .share-section {
+      margin-top: 24px;
+      padding: 20px;
+      background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
+      border-radius: 16px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .share-title {
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 16px;
+      color: #111;
+    }
+
+    .share-buttons {
+      display: grid;
+      gap: 12px;
+    }
+
+    .share-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .share-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+    .share-btn:active {
+      transform: translateY(0);
+    }
+
+    .line-btn {
+      background: #06C755;
+      color: white;
+    }
+
+    .divider {
+      height: 1px;
+      background: #e5e7eb;
+      margin: 24px 0;
+    }
+
+    .cta-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+      color: #666;
+    }
+
+    .cta-btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #06C755 0%, #05a847 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(6,199,85,0.3);
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(6,199,85,0.4);
+    }
+
+    .cta-btn:active {
+      transform: translateY(0);
+    }
+
+    .retry-btn {
+      margin-top: 16px;
+      padding: 14px;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+    }
+
+    .retry-btn:hover {
+      background: #e5e7eb;
+    }
+
+    .footer {
+      padding: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: #999;
+      border-top: 1px solid #eee;
+    }
+
+    /* タップヒント */
+    @keyframes tapHint {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .frame::after {
+      content: '👆 タップ！';
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      animation: tapHint 2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .frame.stopped::after {
+      display: none;
+    }
+
+    /* ローディング表示 */
+    .loading {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(102, 126, 234, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+
+    .loading.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loading-content {
+      text-align: center;
+      color: white;
+    }
+
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 18px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <!-- ローディング画面 -->
+  <div class="loading" id="loading">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">女神たちを呼んでいます...</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <h1>✨ 女神おみくじ ✨</h1>
+      <p>タップして運命の女神と出会おう</p>
+    </div>
+
+    <div class="main">
+      <div class="frame" id="frame">
+        <img id="img" alt="女神イラスト" crossorigin="anonymous" />
+      </div>
+
+      <div class="hint" id="hint">
+        画像をタップした瞬間の女神があなたの運命の女神です
+      </div>
+
+      <div class="result" id="result">
+        <div class="result-goddess-image" id="resultGoddessImage"></div>
+        <div class="goddess-name" id="goddessName"></div>
+
+        <div class="share-section">
+          <div class="share-title">✨ 友達にも教えてあげよう</div>
+
+          <div class="share-buttons">
+            <button class="share-btn line-btn" id="lineShareBtn">
+              LINEで友だちに送る
+            </button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="cta-title">本格鑑定も受けられます</div>
+          <button class="cta-btn" id="ctaBtn">
+            LINE公式で無料鑑定を受ける
+          </button>
+
+          <button class="retry-btn" id="retryBtn">
+            もう一回ひく
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      女神占い - 本格鑑定はLINE公式アカウントで
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    // ========================================
+    // 定数・設定
+    // ========================================
+
+    const BASE_URL = 'https://megami-divination.web.app';
+    const ROULETTE_PATH = '/goddess-roulette.html';
+
+    // ★デプロイ単位のキャッシュバスター（毎回変更）
+    // 例：日付_連番、Gitの短縮ハッシュなど
+    const DEPLOY_VERSION = '20260107_01';
+
+    // ★共有用画像の配置先（Hosting）
+    // public/image/goddesses/女神名.png を想定
+    const SHARE_IMAGE_DIR = '/images/share';
+
+    // TODO: 実際のLIFF IDに置き換えてください（shareTargetPicker / CTA共通）
+    const LIFF_ID = '2008688101-JConVQLA';
+
+    const images = [
+      "images/goddesses-roulette/アマノウズメ.webp",
+      "images/goddesses-roulette/アラハバキ.webp",
+      "images/goddesses-roulette/イザナミ.webp",
+      "images/goddesses-roulette/イワナガヒメ.webp",
+      "images/goddesses-roulette/オオゲツヒメ.webp",
+      "images/goddesses-roulette/カグヤマビメ.webp",
+      "images/goddesses-roulette/カミムスヒ.webp",
+      "images/goddesses-roulette/ククリヒメ.webp",
+      "images/goddesses-roulette/コノハナサクヤヒメ.webp",
+      "images/goddesses-roulette/セオリツヒメ.webp",
+      "images/goddesses-roulette/ヤマノカミ.webp",
+      "images/goddesses-roulette/ハニヤスヒメ.webp",
+      "images/goddesses-roulette/ヌナカワヒメ.webp"
+    ];
+
+    const names = [
+      "アマノウズメ",
+      "アラハバキ",
+      "イザナミ",
+      "イワナガヒメ",
+      "オオゲツヒメ",
+      "カグヤマビメ",
+      "カミムスヒ",
+      "ククリヒメ",
+      "コノハナサクヤヒメ",
+      "セオリツヒメ",
+      "ヤマノカミ",
+      "ハニヤスヒメ",
+      "ヌナカワヒメ"
+    ];
+
+    // 共有用画像ファイル（Hosting）
+    // images/goddesses/01_amano_uzume.png のように「連番＋ローマ字」を想定
+    const SHARE_IMAGE_FILES = [
+      "01_amano-uzume.jpg",
+      "02_arahabaki.jpg",
+      "03_izanami.jpg",
+      "04_iwanaga-hime.jpg",
+      "05_oo-getsuhime.jpg",
+      "06_kaguyama-hime.jpg",
+      "07_kamimusubi.jpg",
+      "08_kukuri-hime.jpg",
+      "09_konohana-sakuya-hime.jpg",
+      "10_seoritsu-hime.jpg",
+      "11_yama-no-kami.jpg",
+      "12_haniyasu-hime.jpg",
+      "13_nunakawa-hime.jpg"
+    ];
+
+    // ========================================
+    // リファラルコード処理（セッションID方式）
+    // ========================================
+
+    function generateSessionId() {
+      const timestamp = Date.now().toString(36);
+      const randomStr = Math.random().toString(36).substring(2, 9);
+      return `session_${timestamp}_${randomStr}`;
+    }
+
+    let mySessionId = localStorage.getItem('mySessionId');
+    if (!mySessionId) {
+      mySessionId = generateSessionId();
+      localStorage.setItem('mySessionId', mySessionId);
+      console.log('セッションID生成:', mySessionId);
+    } else {
+      console.log('既存のセッションID:', mySessionId);
+    }
+
+    function getReferrerCode() {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get('ref') || null;
+    }
+
+    const referrerCode = getReferrerCode();
+    if (referrerCode) {
+      localStorage.setItem('referrerCode', referrerCode);
+      console.log('紹介者コード保存:', referrerCode);
+    }
+
+    function getReferralLink() {
+      // 画像付き共有（shareTargetPicker）を確実に使うため、共有リンクは LIFF 経由で開く
+      // ※鑑定LIFF側で page=goddess-roulette を受け取り、/goddess-roulette.html へ遷移する前提
+      const params = new URLSearchParams({
+        page: 'goddess-roulette',
+        ref: mySessionId,
+        v: DEPLOY_VERSION
+      });
+      // iOS Safari 等で 400 を避けるため、末尾に / を付けた LIFF URL を使用
+      return `https://liff.line.me/${LIFF_ID}/?${params.toString()}`;
+    }
+
+    // ========================================
+    // LIFF 初期化（shareTargetPicker用）
+    // ========================================
+
+    let liffReady = false;
+
+    async function initLIFF() {
+      try {
+        if (!window.liff) return;
+
+        if (!LIFF_ID || LIFF_ID.includes('YOUR_LIFF_ID')) {
+          console.warn('LIFF_ID が未設定です（shareTargetPickerはフォールバック動作になります）');
+          return;
+        }
+
+        await liff.init({ liffId: LIFF_ID });
+        liffReady = true;
+        console.log('✅ LIFF init 完了');
+      } catch (e) {
+        console.warn('⚠️ LIFF init 失敗（フォールバック）:', e);
+liffReady = false;
+      }
+    }
+
+    // ========================================
+    // ルーレット本体
+    // ========================================
+
+    const imgEl = document.getElementById('img');
+    const frame = document.getElementById('frame');
+    const hint = document.getElementById('hint');
+    const result = document.getElementById('result');
+    const goddessName = document.getElementById('goddessName');
+
+    const lineShareBtn = document.getElementById('lineShareBtn');
+    const ctaBtn = document.getElementById('ctaBtn');
+    const retryBtn = document.getElementById('retryBtn');
+
+    let timer = null;
+    let idx = 0;
+    let running = true;
+    const SPEED = 45;
+
+    function setImage(i) {
+      idx = (i + images.length) % images.length;
+      imgEl.src = images[idx];
+    }
+
+    function preload() {
+      return Promise.all(
+        images.map(src => {
+          return new Promise((resolve, reject) => {
+            const im = new Image();
+            im.onload = resolve;
+            im.onerror = reject;
+            im.src = src;
+          });
+        })
+      );
+    }
+
+    function start() {
+      running = true;
+      hint.classList.add('running');
+      hint.textContent = '回転中… タップで確定！';
+      frame.classList.remove('stopped');
+
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => setImage(idx + 1), SPEED);
+    }
+
+    function stop() {
+      if (!running) return;
+
+      running = false;
+      if (timer) clearInterval(timer);
+      timer = null;
+
+      frame.classList.add('stopped');
+      hint.style.display = 'none';
+      result.classList.add('show');
+      goddessName.textContent = names[idx];
+
+      const resultGoddessImage = document.getElementById('resultGoddessImage');
+      const goddessImg = document.createElement('img');
+      goddessImg.crossOrigin = 'anonymous';
+      goddessImg.src = images[idx];
+      goddessImg.alt = names[idx];
+
+      resultGoddessImage.innerHTML = '';
+      resultGoddessImage.appendChild(goddessImg);
+    }
+
+    function restart() {
+      result.classList.remove('show');
+      hint.style.display = 'block';
+      start();
+    }
+
+    // ========================================
+    // Hosting内の共有用画像URLを組み立て
+    // public/image/goddesses/女神名.png を想定
+    // ========================================
+
+    function getShareImageUrlForCurrentGoddess() {
+      const file = SHARE_IMAGE_FILES[idx] || null;
+      if (file) {
+        return `${BASE_URL}${SHARE_IMAGE_DIR}/${file}`;
+      }
+      // フォールバック（旧：女神名ベース）
+      const goddess = names[idx];
+      const encodedName = encodeURIComponent(goddess);
+      return `${BASE_URL}${SHARE_IMAGE_DIR}/${encodedName}.png`;
+    }
+
+    function getLineShareText() {
+      const goddess = names[idx];
+      const link = getReferralLink();
+      return `私は「${goddess}」が出ました✨\nあなたも女神おみくじ引いてみて！\n\n${link}`;
+    }
+
+    function getFallbackLineTextUrl() {
+      const text = getLineShareText();
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      return isMobile
+        ? `line://msg/text/${encodeURIComponent(text)}`
+        : `https://line.me/R/msg/text/?${encodeURIComponent(text)}`;
+    }
+
+    // ========================================
+    // LINE共有（画像＋テキスト）
+    // Hosting内の共有用画像をそのまま送る
+    // ========================================
+
+    async function shareToLineOnly() {
+      const originalText = lineShareBtn.textContent;
+
+      try {
+        lineShareBtn.textContent = 'LINE送信準備中...';
+        lineShareBtn.disabled = true;
+
+        const imageUrl = getShareImageUrlForCurrentGoddess();
+        const shareText = getLineShareText();
+
+        // LIFF内で shareTargetPicker が使える場合：画像＋テキストを同時送信
+        if (liffReady && liff.isInClient && liff.isInClient()) {
+          lineShareBtn.textContent = '送信先を選択...';
+
+          await liff.shareTargetPicker([
+            {
+              type: 'image',
+              originalContentUrl: imageUrl,
+              previewImageUrl: imageUrl
+            },
+            {
+              type: 'text',
+              text: shareText
+            }
+          ]);
+
+          return;
+        }
+
+        // フォールバック：テキストのみ（画像は確実に出せないので）
+        window.location.href = getFallbackLineTextUrl();
+
+      } catch (error) {
+        console.warn('LINE share error:', error);
+
+        // 失敗時も最低限テキスト導線
+        try {
+          window.location.href = getFallbackLineTextUrl();
+        } catch {}
+      } finally {
+        lineShareBtn.textContent = originalText;
+        lineShareBtn.disabled = false;
+      }
+    }
+
+    // ========================================
+    // イベント
+    // ========================================
+
+    frame.addEventListener('click', () => {
+      if (running) stop();
+      else restart();
+    });
+
+    lineShareBtn.addEventListener('click', shareToLineOnly);
+    retryBtn.addEventListener('click', restart);
+
+    ctaBtn.addEventListener('click', () => {
+      const mySession = localStorage.getItem('mySessionId');
+      const referrer = localStorage.getItem('referrerCode');
+
+      const params = new URLSearchParams({
+        utm_source: 'omikuji',
+        utm_medium: 'bottom_cta',
+        utm_campaign: 'result_page',
+        my_session: mySession || '',
+        referrer: referrer || ''
+      });
+
+      // iOS Safari 等で 400 を避けるため、末尾に / を付けた LIFF URL を使用
+      const liffUrl = `https://liff.line.me/${LIFF_ID}/?${params.toString()}`;
+      window.location.href = liffUrl;
+    });
+
+    // ========================================
+    // 初期化
+    // ========================================
+
+    async function init() {
+      const loadingEl = document.getElementById('loading');
+
+      await initLIFF();
+
+      try {
+        await preload();
+        console.log('画像読み込み完了');
+      } catch (error) {
+        console.error('画像読み込みエラー:', error);
+      }
+
+      setImage(Math.floor(Math.random() * images.length));
+
+      if (loadingEl) {
+        loadingEl.classList.add('hide');
+        setTimeout(() => { loadingEl.style.display = 'none'; }, 500);
+      }
+
+      setTimeout(start, 500);
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
